@@ -62,9 +62,30 @@ test("zip: passes when archive is valid, has target file, and meets min", () => 
       ["dir/", ""],
     ]),
   );
-  const r = zip.look({ at: "release.zip", has: "index.html", min: "2" }, { root });
+  const r = zip.look({ at: "release.zip", has: "dist/index.html", min: "2" }, { root });
   assert.equal(r.ok, true);
   assert.match(r.saw, /2 files/);
+});
+
+test("zip: fails for an empty archive", () => {
+  const root = box();
+  writeFileSync(join(root, "empty.zip"), makeZip([]));
+
+  const r = zip.look({ at: "empty.zip" }, { root });
+  assert.equal(r.ok, false);
+  assert.match(r.saw, /empty \(0 files\)/);
+});
+
+test("zip: has is an exact name, not one in any folder", () => {
+  const root = box();
+  writeFileSync(join(root, "backup.zip"), makeZip([["old/backup/index.html", "<h1>old</h1>"], ["dist/app.js", "1"]]));
+
+  const r = zip.look({ at: "backup.zip", has: "index.html" }, { root });
+  assert.equal(r.ok, false);
+  assert.match(r.saw, /missing index\.html/);
+
+  const exact = zip.look({ at: "backup.zip", has: "old/backup/index.html" }, { root });
+  assert.equal(exact.ok, true);
 });
 
 test("zip: fails for missing entry and fewer than min", () => {

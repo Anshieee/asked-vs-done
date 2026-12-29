@@ -83,7 +83,9 @@ export default {
     const files = names.filter((n) => !n.endsWith("/"));
     const countLabel = `${files.length} file${files.length === 1 ? "" : "s"}`;
 
-    if (has && !files.some((n) => n === has || n.endsWith("/" + has))) {
+    if (!files.length) return { ok: false, saw: `${at} is empty (0 files)` };
+
+    if (has && !files.includes(has)) {
       return { ok: false, saw: `${at} has ${countLabel}, missing ${has}` };
     }
     if (min !== undefined && files.length < Number(min)) {
