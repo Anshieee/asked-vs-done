@@ -42,6 +42,28 @@ test("links: fails and names missing targets", () => {
   assert.match(r.saw, /assets\/no\.png/);
 });
 
+test("links: sees a picture that is itself a link", () => {
+  const root = box();
+  write(root, "img/a.png", "png");
+  write(root, "README.md", "[[shot](img/a.png)](docs/gone.md)\n");
+  const r = links.look({ at: "README.md" }, { root });
+  assert.equal(r.ok, false);
+  assert.match(r.saw, /1 broken link\(s\)/);
+  assert.match(r.saw, /docs\/gone\.md/);
+});
+
+test("links: ignores links inside code", () => {
+  const root = box();
+  write(
+    root,
+    "README.md",
+    ["Write `[text](some-file.md)` to link.", "", "```md", "[gone](nowhere.md)", "```", ""].join("\n"),
+  );
+  const r = links.look({ at: "README.md" }, { root });
+  assert.equal(r.ok, true);
+  assert.match(r.saw, /no local links/);
+});
+
 test("links: fails cleanly when the markdown file itself is missing", () => {
   const root = box();
   const r = links.look({ at: "NOPE.md" }, { root });

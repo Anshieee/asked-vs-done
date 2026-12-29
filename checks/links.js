@@ -1,7 +1,8 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-const LINK_RE = /!?\[[^\]]*\]\(([^)]+)\)/g;
+const LINK_RE = /\]\(\s*(<[^>]+>|(?:[^()\s]|\([^()\s]*\))+)[^)]*\)/g;
+const CODE_RE = /^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1|`[^`\n]+`/gm;
 const SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
 
 function extractTarget(raw) {
@@ -18,7 +19,7 @@ function extractTarget(raw) {
 
 function localTargets(markdown) {
   const targets = [];
-  for (const match of markdown.matchAll(LINK_RE)) {
+  for (const match of markdown.replace(CODE_RE, "").matchAll(LINK_RE)) {
     const raw = extractTarget(match[1]);
     if (!raw || raw.startsWith("#") || raw.startsWith("//") || SCHEME_RE.test(raw)) continue;
     const withoutFrag = raw.split("#")[0].split("?")[0];
